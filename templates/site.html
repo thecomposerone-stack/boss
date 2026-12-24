@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>موقعي</title>
+<style>
+body{margin:0;font:16px/1.7 system-ui;background:#f6f7f9;color:#17202a}
+header{background:#14532d;color:#fff;padding:40px 16px;text-align:center}
+section{max-width:640px;margin:20px auto;background:#fff;padding:20px;border-radius:12px}
+input,textarea,button{width:100%;box-sizing:border-box;font:inherit;padding:10px;margin:6px 0}
+button{background:#14532d;color:#fff;border:0;border-radius:8px}
+</style>
+</head>
+<body>
+<header><h1>اسم مشروعك</h1><p>وصف قصير عن شغلك</p></header>
+<section><h2>من نحن</h2><p>اكتب هنا نبذة.</p></section>
+<section><h2>تواصل معنا</h2>
+<form id="f"><input id="name" placeholder="اسمك" required><textarea placeholder="رسالتك" required></textarea><button>إرسال</button></form>
+<p id="ok"></p></section>
+<script>
+document.getElementById("f").onsubmit = e => {
+  e.preventDefault();
+  // تجربة فقط: الرسالة ما بتتحفظ ولا بتترسل
+  document.getElementById("ok").textContent = "شكراً " + document.getElementById("name").value + " (تجربة، ما اترسلت)";
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.gguf
+.env
+.boss/
+contract.json

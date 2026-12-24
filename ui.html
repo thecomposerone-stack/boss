@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BOSS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1117;color:#e6edf3;font:15px system-ui;padding:16px;max-width:760px;margin-inline:auto}
+textarea,select,button{font:inherit;border-radius:8px;border:1px solid #2a3644;background:#121a24;color:inherit;padding:10px}
+textarea{width:100%;margin:6px 0}#code{height:320px;direction:ltr;font:12px monospace}
+button{cursor:pointer}button.main{background:#1f6feb;border:0}button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}#msg{white-space:pre-wrap;color:#9fb0c3}
+iframe{width:100%;height:420px;background:#fff;border:0;border-radius:8px}
+</style>
+</head>
+<body>
+<h2>BOSS <small id="status">...</small></h2>
+<div>قوالب جاهزة (بدون النموذج):</div>
+<div class="row">
+  <button data-t="site">موقع إلكتروني</button>
+  <button data-t="football">نموذج رياضي للكورة</button>
+  <button data-t="agent">وكيل ذكي</button>
+</div>
+<textarea id="req" rows="4" placeholder="طلب صغير ومحدد، والأفضل بالإنجليزي. مثال: a page with a form that adds two numbers"></textarea>
+<div class="row">
+  <select id="kind"><option value="python">بايثون</option><option value="web">صفحة ويب</option><option value="bash">سكريبت bash</option></select>
+  <button class="main" id="gen">اكتب الكود</button>
+  <button id="edit">عدّل الكود الحالي</button>
+</div>
+<div id="msg"></div>
+<textarea id="code" spellcheck="false"></textarea>
+<div class="row"><button id="save">حفظ</button><button id="copy">نسخ</button><button id="prev">معاينة الصفحة</button></div>
+<iframe id="frame" sandbox="allow-scripts allow-forms" hidden></iframe>
+<script>
+const $=id=>document.getElementById(id), token=new URLSearchParams(location.search).get("t");
+let current="";
+async function api(path,body){
+  const r=await fetch(path,{method:body?"POST":"GET",headers:{"X-Token":token,"Content-Type":"application/json"},body:body&&JSON.stringify(body)});
+  const d=await r.json(); if(!r.ok) throw new Error(d.error); return d;
+}
+function show(d){
+  if(d.code!==undefined) $("code").value=d.code;
+  if(d.kind) $("kind").value=d.kind;
+  current=d.id;
+  $("msg").textContent=(d.ok?"✓ تم":"⚠️ "+d.error)+"\nالملف: "+d.path;
+  $("frame").hidden=true;
+}
+async function run(fn){
+  const buttons=document.querySelectorAll("button"); buttons.forEach(b=>b.disabled=true);
+  try{await fn()}catch(e){$("msg").textContent="⚠️ "+e.message}
+  buttons.forEach(b=>b.disabled=false);
+}
+function gen(previous){
+  run(async()=>{
+    $("msg").textContent="النموذج بيكتب... ممكن ياخد دقائق. ما تقفل Termux.";
+    show(await api("/api/generate",{request:$("req").value,kind:$("kind").value,previous}));
+  });
+}
+$("gen").onclick=()=>gen("");
+$("edit").onclick=()=>gen($("code").value);
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>run(async()=>show(await api("/api/template",{name:b.dataset.t}))));
+$("save").onclick=()=>run(async()=>show(await api("/api/save",{code:$("code").value,kind:$("kind").value,id:current})));
+$("copy").onclick=()=>navigator.clipboard.writeText($("code").value);
+$("prev").onclick=()=>{$("frame").hidden=false;$("frame").srcdoc=$("code").value};
+async function health(){
+  try{const d=await api("/api/health");$("status").textContent=d.model?"🟢 النموذج جاهز":"🔴 النموذج ما شغال"}
+  catch(e){$("status").textContent="🔴 الواجهة مقطوعة"}
+}
+health();setInterval(health,10000);
+</script>
+</body>
+</html>

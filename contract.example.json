@@ -1,0 +1,27 @@
+{
+  "version": "0.8.0",
+  "phases": [
+    {
+      "title": "Build CLI Core",
+      "task": "Create src/todo.py using Python stdlib only (argparse + json) supporting add and list commands.",
+      "required_files": [
+        "src/todo.py"
+      ],
+      "checks": [
+        "python3 -m py_compile src/todo.py",
+        "python3 src/todo.py add \"test-item\"",
+        "python3 src/todo.py list | grep -q test-item"
+      ]
+    },
+    {
+      "title": "Add Unit Tests",
+      "task": "Create tests/test_todo.py using unittest verifying add/list behavior on a temporary file.",
+      "required_files": [
+        "tests/test_todo.py"
+      ],
+      "checks": [
+        "python3 -m unittest discover -s tests"
+      ]
+    }
+  ]
+}
